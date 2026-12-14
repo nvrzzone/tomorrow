@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Race to tomorrow</title>
-<meta name="claude:search" content="A body-movement party game about gravity and time for three players and a webcam. Players copy glowing stick-figure poses, hold each for a second, and push a rocket and their own clock toward midnight. Deep space look with big text, a leaderboard and a winner celebration. Also: pose game, motion game, physics class activity.">
+<meta name="claude:search" content="A body-movement party game about gravity and time for three players and a webcam. Players copy glowing stick-figure poses, some of them silly, hold each for a second, and push a rocket and their own clock toward midnight. Deep space look with big text, a leaderboard, a winner celebration and a photo card for each player. Also: pose game, motion game, physics class activity.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:'Space Grotesk';src:url(lib/space-grotesk.woff2) format('woff2');font-weight:300 700}
@@ -58,6 +58,11 @@ kbd{font:700 16px/1 'Space Grotesk',Arial,sans-serif;border:2px solid var(--line
 #pop{position:fixed;left:50%;top:46%;z-index:4;font-size:clamp(38px,5.6vw,100px);font-weight:700;line-height:1.02;text-align:center;width:92vw;margin-left:-46vw;pointer-events:none;opacity:0;text-shadow:0 4px 0 #120F2B,0 0 40px #120F2B,0 0 12px #120F2B}
 #pop.hit{animation:pop 1s ease-out}#pop.miss{animation:pop .8s ease-out;color:var(--soft)}
 @keyframes pop{0%{opacity:0;transform:translateY(40px) scale(.6)}18%{opacity:1;transform:scale(1.06)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-60px)}}
+#flash{position:fixed;inset:0;z-index:6;background:#fff;opacity:0;pointer-events:none}#flash.go{animation:flash .45s ease-out}@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.strip{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.strip img{height:clamp(110px,22vh,230px);border-radius:14px;border:5px solid #fff}.strip img:nth-child(odd){transform:rotate(-2.5deg)}.strip img:nth-child(even){transform:rotate(2deg)}
+#photos{padding:clamp(30px,6vh,70px) 0;text-align:center}#photos h2{font-size:clamp(40px,5vw,80px)}#photos>p{color:var(--soft);margin:12px auto 0;max-width:34em}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:clamp(18px,2.6vw,44px);margin-top:30px;align-items:start}
+#cards img{width:100%;border-radius:18px;border:3px solid var(--p);display:block}#cards .act{justify-content:center;margin:16px 0 0;gap:12px}#cards .b{border-color:var(--p);min-height:54px;font-size:19px;padding:8px 20px}#cards .b:first-child{background:var(--p);color:#120F2B}
 #slow{position:fixed;inset:0;z-index:3;display:grid;place-items:start center;padding-top:19vh;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(5,2,20,.88) 100%);opacity:0;transition:opacity .25s}
 #slow b{font-size:clamp(34px,7.4vw,140px);line-height:1;color:#FF7B7B;text-shadow:0 6px 0 #120F2B;white-space:nowrap}
 .slowed #slow{opacity:1}.slowed #slow b{animation:droop 1.6s ease-in-out infinite alternate}.slowed #time{color:#FF7B7B;animation:droop 1.2s ease-in-out infinite alternate}
@@ -65,7 +70,7 @@ kbd{font:700 16px/1 'Space Grotesk',Arial,sans-serif;border:2px solid var(--line
 .over{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;text-align:center;gap:20px;background:rgba(18,15,43,.93);padding:24px}
 .over h2{font-size:clamp(52px,9vw,160px);color:var(--c)}.over p{font-size:clamp(22px,2.4vw,40px);max-width:26em;color:var(--ink)}
 #num{font-size:clamp(160px,34vh,420px);font-weight:700;line-height:1;color:var(--c)}
-#checks{display:grid;gap:8px;align-content:center;grid-row:1/-1;text-align:left}#checks div{display:flex;justify-content:space-between;gap:10px;font-size:clamp(18px,1.6vw,28px);font-weight:700;padding:10px 16px;border-radius:12px;background:#120F2B;color:var(--soft)}#checks .on{background:#4FD1C5;color:#120F2B}
+#checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:center;grid-row:1/-1;text-align:left}#checks p{grid-column:1/-1;text-align:center}#checks div{display:flex;align-items:center;min-height:52px;line-height:1.1;font-size:clamp(15px,1.15vw,21px);font-weight:700;padding:6px 12px;border-radius:12px;background:#120F2B;color:var(--soft)}#checks .on{background:#4FD1C5;color:#120F2B}
 
 #final{min-height:calc(100vh - 56px);display:grid;align-content:center;gap:clamp(12px,2.2vh,30px);justify-items:center;text-align:center}
 #final h1{font-size:clamp(44px,min(7vw,11vh),130px);color:var(--c)}
@@ -85,7 +90,7 @@ kbd{font:700 16px/1 'Space Grotesk',Arial,sans-serif;border:2px solid var(--line
  <h1 style="margin-top:14px">Race to tomorrow</h1>
  <p class="lead">Copy the glowing pose and hold it for 1 second. Every pose pushes your rocket, and your clock, 10 seconds closer to tomorrow. You have 30 seconds.</p>
  <div class="names" id="names"></div>
- <div class="act"><button class="b go" id="bgo">START</button><button class="b" id="btest">Test camera</button></div>
+ <div class="act"><button class="b go" id="bgo">START</button><button class="b" id="btest">Test camera</button><button class="b" id="blast" hidden>Last game’s photos</button></div>
  <div class="keys"><span><kbd>Space</kbd>start or next player</span><span><kbd>S</kbd>skip pose</span><span><kbd>R</kbd>restart</span><span><kbd>F</kbd>full screen</span></div></div>
  <div id="demo"><canvas id="dfig"></canvas><h2 id="dname"></h2><p id="dcap"></p></div></section>
 
@@ -94,11 +99,12 @@ kbd{font:700 16px/1 'Space Grotesk',Arial,sans-serif;border:2px solid var(--line
  <div class="mid"><div class="cam"><canvas id="cam"></canvas><div id="nocam" hidden><b>The class is the judge</b><span>Host: hold <kbd style="margin:0 4px">H</kbd> while the player is in the pose.</span></div><div id="hint" role="status" hidden></div><canvas id="ring" width="300" height="300"></canvas></div>
  <div class="target"><canvas id="fig"></canvas><h2 id="pname"></h2><div><p id="pcap"></p><div id="cd"><i></i></div></div><div id="checks" hidden></div></div>
  <canvas id="track"></canvas></div>
- <div class="bot"><div class="keys" id="skeys"><span><kbd>S</kbd>skip pose</span><span><kbd>R</kbd>restart</span><span><kbd>F</kbd>full screen</span></div><button class="b" id="bback" hidden>Back to start</button></div>
+ <div class="bot"><div class="keys" id="skeys"><span><kbd>S</kbd>skip pose</span><span><kbd>H</kbd>hold: host says yes</span><span><kbd>R</kbd>restart</span><span><kbd>F</kbd>full screen</span></div><button class="b" id="bback" hidden>Back to start</button></div>
 </section>
 
-<section id="final" hidden><h1 id="win"></h1><ol id="board"></ol><p class="last">Same game, different tomorrows. Where you are decides how fast tomorrow reaches you.</p><div class="act" style="margin:0"><button class="b" id="bagain">Play again</button><a class="home" href="index.html">Back to the presentation</a></div></section>
-</main>
+<section id="final" hidden><h1 id="win"></h1><ol id="board"></ol><p class="last">Same game, different tomorrows. Where you are decides how fast tomorrow reaches you.</p><div class="act" style="margin:0"><button class="b go" id="bphotos" style="font-size:22px;padding:10px 28px">See the photos</button><button class="b" id="bagain">Play again</button><a class="home" href="index.html">Back to the presentation</a></div></section>
+<section id="photos" hidden><h2>Photos from tomorrow</h2><p>One card for each player. Save it, then send it to them. The photos are only on this device and disappear when you close this page or start a new game.</p><div id="cards"></div><div class="act" style="justify-content:center"><button class="b" id="bdel">Delete all photos</button></div></section>
+</main><div id="flash"></div>
 <div id="slow" aria-hidden="true"><b>TIME SLOWED ×0.3</b></div><div id="pop" role="status"></div>
 <div class="over" id="over" hidden></div>
 <div id="msg" hidden><div></div></div>
@@ -115,7 +121,16 @@ const POSES=[
 {id:'peak',n:'PAMIRS PEAK',c:'High mountains reach tomorrow first.',f:{...UP,e:sym(.62,-1.2),w:sym(.07,-2.05)}},
 {id:'hole',n:'BLACK HOLE',c:'Strong gravity: time slows.',f:{...UP,e:sym(1.12,-1.05),w:sym(.22,-1.72)}},
 {id:'head',n:'HEAD vs FEET',c:'Your head lives slightly in the future.',f:{...UP,e:[[-1.15,-.95],[.72,.4]],w:[[-.22,-1.42],[.78,1.15]]}},
-{id:'trap',n:'GRAVITY TRAP',c:'Squat! Low = stronger gravity = slower clock.',f:{head:[0,.1],s:sym(.5,.7),e:sym(.85,1.25),w:sym(.12,1.3),h:sym(.36,1.95),k:sym(1.05,1.9),a:sym(.62,2.9)}}];
+{id:'trap',n:'GRAVITY TRAP',c:'Squat! Low = stronger gravity = slower clock.',f:{head:[0,.1],s:sym(.5,.7),e:sym(.85,1.25),w:sym(.12,1.3),h:sym(.36,1.95),k:sym(1.05,1.9),a:sym(.62,2.9)}},
+{id:'muscle',fun:1,n:'JUPITER MUSCLES',c:'On Jupiter you would weigh 2.5 times more.',f:{...UP,e:sym(1.2,-.35),w:sym(1.08,-1.3)}},
+{id:'hero',fun:1,n:'SUPERHERO',c:'Fly fast enough and your clock slows down.',f:{...UP,e:[[-.62,-1.3],[1.15,.4]],w:[[-.6,-2.2],[.42,1]]}},
+{id:'pyramid',fun:1,n:'PYRAMID WALK',c:'The top of a pyramid ages faster than the bottom.',f:{...UP,e:sym(1.2,-.35),w:[[-1.25,-1.3],[1.25,.6]]}},
+{id:'shock',fun:1,n:'MIND BLOWN',c:'Wait… time is not the same for everyone?!',f:{...UP,e:sym(.85,.4),w:sym(.4,-.72)}},
+{id:'dab',fun:1,n:'STAR DAB',c:'Strong gravity can even bend starlight.',f:{...UP,e:[[-1.2,-.85],[1.1,-.7]],w:[[-1.95,-1.35],[.25,-1]]}},
+{id:'nap',fun:1,n:'SPACE NAP',c:'Asleep or awake, you are travelling to tomorrow.',f:{...UP,head:[.1,-.93],e:[[-.2,.35],[1,.3]],w:[[.46,-.6],[.56,-.52]]}},
+{id:'chicken',fun:1,n:'SPACE CHICKEN',c:'Wings don’t work in space. There is no air!',f:{...UP,e:sym(1.3,.05),w:sym(.55,-.08)}},
+{id:'disco',fun:1,n:'DISCO ORBIT',c:'The space station circles Earth at 28,000 km/h.',f:{...UP,e:[[-1,-.95],[.95,.3]],w:[[-1.5,-1.6],[1.4,.95]]}},
+{id:'flamingo',fun:1,n:'MOON FLAMINGO',c:'On the Moon you would weigh 6 times less.',f:{...UP,e:sym(1.15,-.5),w:sym(1.85,-.75),k:[[-.3,2],[1,1.75]],a:[[-.3,2.9],[.25,2.25]]}}];
 const BY=Object.fromEntries(POSES.map(p=>[p.id,p]));
 
 // ---------- pose rules. L: 33 landmarks {x,y,v}, x already scaled by the picture's aspect ratio, not mirrored
@@ -130,6 +145,15 @@ function detect(id,L,base){const{sh,hp,torso,u,head}=body(L),A=[11,13,15].map(i=
  case'peak':return hands&&above&&gap<.75&&Math.min(ea,eb)>108&&(head.y-mid(aw,bw).y)>.7*u;
  case'hole':return hands&&above&&gap<1.15&&elb>1.3&&Math.max(ea,eb)<150&&Math.min(L[13].y,L[14].y)<sh.y+.15*u;
  case'head':{const on=w=>Math.hypot(w.x-head.x,(w.y-head.y+.35*u)*.85)<.85*u&&w.y<sh.y-.35*u,down=([s,e,w],t)=>w.y>e.y&&e.y>s.y+.15*u&&w.y>hp.y-.45*torso&&t>125;return seen(15)&&seen(16)&&((on(aw)&&down(B,eb))||(on(bw)&&down(A,ea)))}
+ case'muscle':return hands&&[A,B].every(([s,e,w],i)=>Math.abs(e.y-s.y)<.6*u&&Math.abs(e.x-sh.x)>.8*u&&w.y<e.y-.35*u&&Math.abs(w.x-sh.x)>.6*u&&[ea,eb][i]>35&&[ea,eb][i]<138);
+ case'hero':{const up=([,,w],t)=>w.y<top&&t>130,hip=([,e,w],t,h)=>dist(w,h)<.8*u&&t<152&&Math.abs(e.x-sh.x)>Math.abs(w.x-sh.x)+.1*u;return hands&&((up(A,ea)&&hip(B,eb,L[24]))||(up(B,eb)&&hip(A,ea,L[23])))}
+ case'pyramid':{const ok=([s,e,w],t,d)=>Math.abs(e.y-s.y)<.6*u&&Math.abs(e.x-sh.x)>.8*u&&(w.y-e.y)*d>.35*u&&t>40&&t<142;return hands&&((ok(A,ea,1)&&ok(B,eb,-1))||(ok(A,ea,-1)&&ok(B,eb,1)))}
+ case'shock':return hands&&[aw,bw].every(w=>dist(w,head)<1.05*u&&w.y>head.y-.4*u&&w.y<sh.y+.1*u)&&gap>.35&&(aw.x-head.x)*(bw.x-head.x)<0&&Math.min(L[13].y,L[14].y)>sh.y;
+ case'dab':{const st=([s,,w],t)=>t>130&&w.y<s.y-.2*u&&Math.abs(w.x-sh.x)>1.05*u,bent=([s,e,w],t)=>t<120&&dist(w,head)<1.25*u&&e.y<s.y+.15*u;return hands&&((st(A,ea)&&bent(B,eb))||(st(B,eb)&&bent(A,ea)))}
+ case'nap':{const m=mid(aw,bw);return hands&&gap<.65&&dist(m,head)<1.2*u&&Math.abs(m.x-head.x)>.2*u&&m.y<sh.y+.2*u&&m.y>head.y-.5*u}
+ case'chicken':return hands&&[A,B].every(([s,e,w],i)=>dist(w,s)<.8*u&&Math.abs(e.x-sh.x)>.85*u&&e.y>s.y-.4*u&&w.y>head.y+.2*u&&[ea,eb][i]<85);
+ case'disco':{const up=([,,w],t)=>w.y<sh.y-.6*u&&Math.abs(w.x-sh.x)>.85*u&&t>130,dn=([,,w],t)=>w.y>sh.y+.6*u&&Math.abs(w.x-sh.x)>.9*u&&t>130;return hands&&(aw.x-sh.x)*(bw.x-sh.x)<0&&((up(A,ea)&&dn(B,eb))||(up(B,eb)&&dn(A,ea)))}
+ case'flamingo':return seen(27)&&seen(28)&&Math.abs(L[27].y-L[28].y)>.42*u;
  case'trap':{const legs=seen(25)&&seen(27)&&seen(26)&&seen(28),knee=legs?Math.min(ang(L[23],L[25],L[27]),ang(L[24],L[26],L[28])):180;if(!base)return legs&&knee<110;const dh=(hp.y-base.hp)/base.torso,ds=(sh.y-base.sh)/base.torso;return(dh>.36&&ds>.3)||(knee<115&&dh>.2)}}
  return false}
 
@@ -147,7 +171,7 @@ async function camera(){if(cam&&tracker&&v.srcObject?.active)return'ok';if(busy)
  if(!navigator.mediaDevices)return await message('This address is not secure','<p>Browsers only allow the camera on addresses that start with https. Open the https version of this site.</p>',[JUDGE,BACK]);
  if(blockedHere())return await message('The camera can’t be used on this page','<p>The website showing this page does not allow cameras. You can still play, with the host judging the poses.</p>',[JUDGE,BACK]);
  load().catch(()=>{});
- const a=await message('Can we turn on your camera?','<p>The game watches how you move to check each pose. The video stays on this device. It is not recorded or sent anywhere.</p><p style="color:var(--soft)">Your browser will ask too. Choose Allow.</p>',[['yes','Turn on camera'],JUDGE,BACK]);if(a!=='yes')return a;
+ const a=await message('Can we turn on your camera?','<p>The game watches how you move, and takes a photo when you hit a pose. Photos stay on this device until you save or share them. The video is not recorded or sent anywhere.</p><p>Any player can turn photos off before their turn.</p><p style="color:var(--soft)">Your browser will ask too. Choose Allow.</p>',[['yes','Turn on camera'],JUDGE,BACK]);if(a!=='yes')return a;
  let st;over.innerHTML='<h2>Choose Allow</h2><p>Your browser is asking to use the camera.</p>';show(over,true);
  try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:false})}
  catch(e){show(over,false);const n=e.name;
@@ -177,36 +201,55 @@ $('#names').innerHTML=COL.map((c,i)=>`<label style="--p:${c}" for="n${i}">Player
 const fmt=x=>x>=60?'00:00:00':'23:59:'+String(Math.floor(x+1e-6)).padStart(2,'0'),esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const setCol=c=>{S.col=c;document.documentElement.style.setProperty('--c',c)},screen=n=>{document.body.classList.toggle('testing',S.mode==='test');for(const s of['start','stage','final'])show($('#'+s),s===n)};
 const pl=()=>S.players[S.pi];
-let bag=[],lastId='';const draw=()=>{if(!bag.length)bag=POSES.slice(0,5).map(p=>p.id).sort(()=>Math.random()-.5);if(bag[0]===lastId&&bag.length>1)bag.push(bag.shift());return lastId=bag.shift()};
-function refill(){const b=[draw(),draw(),draw()];b.splice(1+Math.floor(Math.random()*3),0,'trap');S.queue.push(...b)}
+const bags={a:[],b:[]};let lastId='';const legsIn=()=>S.judge||(L&&L[27].v>.5&&L[28].v>.5&&Math.max(L[27].y,L[28].y)<1);
+function draw(k){const b=bags[k];if(!b.length)b.push(...POSES.filter(p=>p.id!=='trap'&&!!p.fun===(k==='b')).map(p=>p.id).sort(()=>Math.random()-.5));let i=b.findIndex(x=>x!==lastId&&(x!=='flamingo'||legsIn()));if(i<0){if(b.length<9&&k==='b'){b.length=0;return draw(k)}i=0}return lastId=b.splice(i,1)[0]}
+// each group of four: two funny poses, one classic, one gravity trap
+function refill(){const b=Math.random()<.5?[draw('b'),draw('a'),draw('b')]:[draw('a'),draw('b'),draw('b')];b.splice(1+Math.floor(Math.random()*3),0,'trap');S.queue.push(...b)}
 function nextPose(){if(!S.queue.length)refill();S.pose=BY[S.queue.shift()];S.pt=POSE;S.hold=0;S.gap=0;$('#pname').textContent=S.pose.n;$('#pcap').textContent=S.pose.c}
 function pop(t,c){const p=$('#pop');p.className='';p.textContent=t;void p.offsetWidth;p.className=c}
-function home(){S.mode='start';S.slow=0;document.body.classList.remove('slowed');show($('#over'),false);$('#pop').className='';setCol(COL[0]);screen('start')}
+function home(){S.mode='start';S.slow=0;document.body.classList.remove('slowed');show($('#over'),false);$('#pop').className='';setCol(COL[0]);screen('start');show($('#photos'),false);show($('#blast'),S.players.some(p=>pics(p).length))}
 async function begin(){const r=await camera();if(r==='busy'||r==='no')return;if(r==='retry')return begin();S.judge=r==='judge';document.activeElement?.blur();
- S.players=COL.map((c,i)=>({name:$('#n'+i).value.trim()||'Player '+(i+1),col:c,v:0,hits:0,sum:0,at:99}));S.pi=0;ready()}
+ S.players=COL.map((c,i)=>({name:$('#n'+i).value.trim()||'Player '+(i+1),col:c,v:0,hits:0,sum:0,at:99,photo:true,shots:[],miss:null}));S.pi=0;ready()}
 function ready(){S.mode='ready';setCol(pl().col);S.shown=0;S.pose=null;S.queue=[];S.hold=0;S.left=TURN;base=null;screen('stage');show($('#checks'),false);show($('#track'),true);show($('#bback'),false);show($('#nocam'),S.judge);show($('#cam'),!S.judge);$('#who').textContent=pl().name;$('#pname').textContent='';$('#pcap').textContent='';
- $('#over').innerHTML=`<h2>${esc(pl().name)}</h2><p>${S.pi?'You’re next. ':S.judge?'You’re first. ':'The camera is on and you’re first. '}${S.judge?'Stand where everyone can see you.':'Stand back so your hands fit in the picture, even above your head.'}</p><button class="b go" data-go>Space to start</button>`;show($('#over'),true)}
+ $('#over').innerHTML=`<h2>${esc(pl().name)}</h2><p>${S.pi?'You’re next. ':S.judge?'You’re first. ':'The camera is on and you’re first. '}${S.judge?'Stand where everyone can see you.':'Stand back so your hands fit in the picture, even above your head.'}</p><button class="b go" data-go>Space to start</button>${S.judge?'':`<button class="b" id="bph" aria-pressed="${pl().photo}"></button>`}`;show($('#over'),true);phLabel()}
+const phLabel=()=>{const b=$('#bph');if(b){b.textContent=pl().photo?'Photos are on (P)':'Photos are off (P)';b.setAttribute('aria-pressed',pl().photo)}},phToggle=()=>{if(S.mode==='ready'&&!S.judge){pl().photo=!pl().photo;phLabel()}};
+// ---------- photos: square crop around the player, mirrored like on screen
+function shoot(){if(!cam||S.judge||v.readyState<2)return null;const W=v.videoWidth,H=v.videoHeight;let cxp=W/2,cyp=H/2,z=Math.min(W,H);
+ if(L){const q=L.filter((p,i)=>(p.v===undefined||p.v>.3)&&(i<17||i===23||i===24)),b=body(L),xs=q.map(p=>p.x*H),ys=q.map(p=>p.y*H),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys,(b.head.y-.7*b.u)*H),y1=Math.max(...ys);z=clamp(Math.max((x1-x0)*1.25,(y1-y0)*1.2),H*.4,Math.min(W,H));cxp=(x0+x1)/2;cyp=(y0+y1)/2}
+ const x=clamp(cxp-z/2,0,W-z),y=clamp(cyp-z/2,0,H-z),c=document.createElement('canvas');c.width=c.height=640;const g=c.getContext('2d');g.translate(640,0);g.scale(-1,1);g.drawImage(v,x,y,z,z,0,0,640,640);return{c,n:S.pose.n,url:c.toDataURL('image/jpeg',.85)}}
+function snap(hit){const p=pl();if(!p.photo)return;const s=shoot();if(!s)return;if(hit){p.shots.push(s);const f=$('#flash');f.className='';void f.offsetWidth;f.className='go'}else p.miss||=s}
+const pics=p=>p.shots.length?p.shots:p.miss?[p.miss]:[];
+function card(p){const a=pics(p),n=a.length,one=n===1,W=1080,q=one?984:482,rows=Math.ceil(n/(one?1:2)),top=250,H=top+rows*(q+20)+190,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,z)=>g.font=`${w} ${z}px 'Space Grotesk',Arial`;
+ g.fillStyle='#120F2B';g.fillRect(0,0,W,H);for(let i=0;i<170;i++){g.globalAlpha=.3+Math.random()*.7;g.fillStyle=i%9?'#fff':p.col;g.beginPath();g.arc(Math.random()*W,Math.random()*H,Math.random()*3,0,7);g.fill()}g.globalAlpha=1;
+ g.fillStyle=p.col;let z=104;F(700,z);while(g.measureText(p.name).width>984&&z>40)F(700,z-=4);g.fillText(p.name,48,128);g.fillStyle='#F6F3FF';F(700,46);g.fillText(p.v>=60?'reached tomorrow: 00:00:00':p.v?`${60-p.v} seconds from tomorrow: ${fmt(p.v)}`:'defeated by gravity: 23:59:00',48,200);
+ a.forEach((s,i)=>{const last=i===n-1&&n%2&&!one,x=one?48:last?(W-q)/2:48+(i%2)*(q+20),y=top+Math.floor(i/(one?1:2))*(q+20);g.save();g.beginPath();g.roundRect(x,y,q,q,26);g.clip();g.drawImage(s.c,x,y,q,q);g.fillStyle='rgba(18,15,43,.82)';g.fillRect(x,y+q-62,q,62);g.fillStyle='#fff';F(700,32);g.fillText(s.n,x+20,y+q-20);g.restore();g.strokeStyle=p.col;g.lineWidth=6;g.beginPath();g.roundRect(x,y,q,q,26);g.stroke()});
+ g.fillStyle='#F6F3FF';F(700,40);g.fillText('Same game, different tomorrows.',48,H-104);g.fillStyle='#BDB6E0';F(500,30);g.fillText('Gravity slows down tomorrow',48,H-54);return c}
+async function album(){const R=S.players.filter(p=>pics(p).length),box=$('#cards');box.textContent='';show($('#photos'),!!R.length);show($('#bphotos'),!!R.length);await document.fonts.ready;
+ for(const p of R){const b=await new Promise(f=>card(p).toBlob(f,'image/jpeg',.92)),name=p.name.replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'player',file=new File([b],name+'-tomorrow.jpg',{type:'image/jpeg'}),url=URL.createObjectURL(b),d=document.createElement('div');d.style.setProperty('--p',p.col);
+  const im=new Image();im.src=url;im.alt=`Photo card of ${p.name} with ${pics(p).length} pose photos`;const act=document.createElement('div');act.className='act';const sv=document.createElement('button');sv.className='b';sv.textContent='Save '+p.name+'’s card';sv.onclick=()=>{const a=document.createElement('a');a.href=url;a.download=file.name;a.click()};act.append(sv);
+  if(navigator.canShare?.({files:[file]})){const sh=document.createElement('button');sh.className='b';sh.textContent='Share';sh.onclick=()=>navigator.share({files:[file],title:'Race to tomorrow'}).catch(()=>{});act.append(sh)}d.append(im,act);box.append(d)}}
+const strip=p=>pics(p).length?`<div class="strip">${pics(p).map(s=>`<img src="${s.url}" alt="${s.n}">`).join('')}</div>`:'';
 function count(){S.mode='count';S.cnt=3.2;$('#over').innerHTML='<p>Stand up straight</p><div id="num">3</div>'}
-function endTurn(){S.mode='turnend';S.slow=0;document.body.classList.remove('slowed');const p=pl(),more=S.pi<2;$('#over').innerHTML=`<p>${esc(p.name)}’s clock stopped at</p><h2 style="font-variant-numeric:tabular-nums">${fmt(p.v)}</h2><p>${p.v>=60?'You reached tomorrow!':p.hits===0?'Gravity won this time.':`${60-p.v} seconds from tomorrow, with ${p.hits} pose${p.hits>1?'s':''}.`}</p><button class="b go" data-go>${more?'Space: next player':'Space: who won?'}</button>`;show($('#over'),true)}
+function endTurn(){S.mode='turnend';S.slow=0;document.body.classList.remove('slowed');const p=pl(),more=S.pi<2;$('#over').innerHTML=`<p>${esc(p.name)}’s clock stopped at</p><h2 style="font-variant-numeric:tabular-nums">${fmt(p.v)}</h2><p>${p.v>=60?'You reached tomorrow!':p.hits===0?'Gravity won this time.':`${60-p.v} seconds from tomorrow, with ${p.hits} pose${p.hits>1?'s':''}.`}</p>${strip(p)}<button class="b go" data-go>${more?'Space: next player':'Space: who won?'}</button>`;show($('#over'),true)}
 const avg=p=>p.hits?p.sum/p.hits:99;
 function finish(){S.mode='final';show($('#over'),false);const R=[...S.players].sort((a,b)=>b.v-a.v||a.at-b.at||avg(a)-avg(b)),w=R[0];setCol(w.col);$('#win').textContent=w.v?`${w.name} is closest to tomorrow!`:'Nobody escaped gravity!';if(w.v>=60)$('#win').textContent=`${w.name} reached tomorrow first!`;
- $('#board').innerHTML=R.map((p,i)=>`<li style="--p:${p.col}"><b>${i+1}</b><b>${esc(p.name)}<small>${p.hits} pose${p.hits===1?'':'s'}${p.hits?`, ${avg(p).toFixed(1)} s each on average`:''}</small></b><b class="t">${fmt(p.v)}</b></li>`).join('');screen('final');parts=[];if(w.v)for(let i=0;i<5;i++)setTimeout(()=>S.mode==='final'&&burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.15+.4*Math.random()),70),i*420)}
+ $('#board').innerHTML=R.map((p,i)=>`<li style="--p:${p.col}"><b>${i+1}</b><b>${esc(p.name)}<small>${p.hits} pose${p.hits===1?'':'s'}${p.hits?`, ${avg(p).toFixed(1)} s each on average`:''}</small></b><b class="t">${fmt(p.v)}</b></li>`).join('');screen('final');scrollTo(0,0);album();parts=[];if(w.v)for(let i=0;i<5;i++)setTimeout(()=>S.mode==='final'&&burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.15+.4*Math.random()),70),i*420)}
 async function test(){const r=await camera();if(r==='retry')return test();if(r==='judge')return begin2();if(r!=='ok')return;S.mode='test';S.judge=false;base=null;setCol(COL[1]);screen('stage');show($('#nocam'),false);show($('#cam'),true);show($('#checks'),true);show($('#bback'),true);$('#who').textContent='Camera test';$('#pname').textContent='';$('#pcap').textContent='';S.pose=null;S.left=TURN;S.shown=0;
- $('#checks').innerHTML='<p style="min-height:0">Try each pose. It lights up when I see it.</p>'+POSES.map(p=>`<div id="k-${p.id}"><span>${p.n}</span><span></span></div>`).join('')}
-const begin2=()=>{S.judge=true;S.players=COL.map((c,i)=>({name:$('#n'+i).value.trim()||'Player '+(i+1),col:c,v:0,hits:0,sum:0,at:99}));S.pi=0;ready()};
+ $('#checks').innerHTML='<p style="min-height:0">Try each pose. It lights up when I see it.</p>'+POSES.map(p=>`<div id="k-${p.id}">${p.n}</div>`).join('')}
+const begin2=()=>{S.judge=true;S.players=COL.map((c,i)=>({name:$('#n'+i).value.trim()||'Player '+(i+1),col:c,v:0,hits:0,sum:0,at:99,photo:true,shots:[],miss:null}));S.pi=0;ready()};
 function space(){if(S.mode==='start')begin();else if(S.mode==='ready')count();else if(S.mode==='turnend'){if(S.pi<2){S.pi++;ready()}else finish()}else if(S.mode==='final'||S.mode==='test')home()}
 function skip(){if(S.mode!=='play'||S.gap>0)return;S.left=Math.min(TURN,S.left+POSE-S.pt);nextPose()}
 function step(dt,now){
  if(S.mode==='count'){learn(dt);S.cnt-=dt;const n=Math.ceil(S.cnt-.2);$('#num').textContent=n>0?n:'GO';if(S.cnt<=0){show($('#over'),false);S.mode='play';S.left=TURN;nextPose()}}
- if(S.mode==='test'){if(L){for(const p of POSES){const e=$('#k-'+p.id),ok=detect(p.id,L,base);e.className=ok?'on':'';e.lastChild.textContent=ok?'Yes!':''}if(!detect('trap',L,base))learn(dt)}}
+ if(S.mode==='test'){if(L){for(const p of POSES){const e=$('#k-'+p.id),ok=detect(p.id,L,base);e.className=ok?'on':''}if(!detect('trap',L,base))learn(dt)}}
  if(S.mode!=='play'){S.ok=false;return}
  const p=pl();S.left=Math.max(0,S.left-dt);
  if(S.gap>0){S.ok=false;if(S.gap<.6&&S.pose.id!=='trap')learn(dt);S.gap-=dt;if(S.gap<=0){if(S.left<=0||p.v>=60)endTurn();else nextPose()}return}
- S.pt-=dt;S.ok=S.judge?S.key:!!L&&detect(S.pose.id,L,base);if(S.pose.id!=='trap'&&L)learn(dt);
+ S.pt-=dt;S.ok=S.key||(!S.judge&&!!L&&detect(S.pose.id,L,base));if(S.pose.id!=='trap'&&L)learn(dt);
  S.hold=clamp(S.hold+(S.ok?dt:-dt*1.5),0,HOLD);
- if(S.hold>=HOLD){const trap=S.pose.id==='trap';p.v=Math.min(60,p.v+10);p.hits++;p.sum+=POSE-S.pt;if(p.v>=60)p.at=TURN-S.left;S.boost=1;S.gap=1;S.key=false;pop(p.v>=60?'You reached tomorrow!':(trap?'Escaped! ':'')+'+10 seconds closer to tomorrow!','hit');burst(innerWidth*.5,innerHeight*.5,40)}
+ if(S.hold>=HOLD){const trap=S.pose.id==='trap';p.v=Math.min(60,p.v+10);p.hits++;p.sum+=POSE-S.pt;if(p.v>=60)p.at=TURN-S.left;snap(true);S.boost=1;S.gap=1;S.key=false;pop(p.v>=60?'You reached tomorrow!':(trap?'Escaped! ':'')+'+10 seconds closer to tomorrow!','hit');burst(innerWidth*.5,innerHeight*.5,40)}
  else if(S.left<=0)endTurn();
- else if(S.pt<=0){S.gap=.7;pop('Missed! No boost','miss')}}
+ else if(S.pt<=0){snap(false);S.gap=.7;pop('Missed! No boost','miss')}}
 
 // ---------- drawing
 const fit=c=>{const r=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*r),h=Math.round(c.clientHeight*r);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[c.getContext('2d'),w,h]};
@@ -232,16 +275,17 @@ function sky(dt,t){const c=$('#sky'),[g,w,h]=fit(c),r=w/c.clientWidth;g.clearRec
 let pt=performance.now();function frame(now){const dt=Math.min((now-pt)/1000,.25);pt=now;const t=now/1000;
  if(cam&&S.mode!=='start'&&S.mode!=='final')track(now);step(dt,now);
  const sl=S.mode==='play'&&S.gap<=0&&S.pose.id==='trap'&&S.ok?1:0;S.slow+=(sl-S.slow)*clamp(dt*8);document.body.classList.toggle('slowed',sl===1);S.boost=Math.max(0,S.boost-dt*1.1);sky(dt,t);
- if(S.mode==='start'){const i=Math.floor(t/2.4)%6,p=POSES[i];figure($('#dfig'),p.f,COL[i%3],t,p.id);if($('#dname').textContent!==p.n){$('#dname').textContent=p.n;$('#dcap').textContent=p.c}}
+ if(S.mode==='start'){const i=Math.floor(t/1.8)*7%POSES.length,p=POSES[i];figure($('#dfig'),p.f,COL[i%3],t,p.id);if($('#dname').textContent!==p.n){$('#dname').textContent=p.n;$('#dcap').textContent=p.c}}
  else if(S.mode!=='final'){const p=pl();if(p){S.shown+=(p.v-S.shown)*clamp(dt*5);if(p.v-S.shown<.05)S.shown=p.v;if(S.mode==='test')S.shown=0}$('#time').textContent=fmt(S.shown);$('#left').firstChild.data=Math.ceil(S.left);dial(dt);ring();rocket(dt,t);if(S.pose&&S.mode==='play')figure($('#fig'),S.pose.f,S.pose.id==='trap'?'#FF7B7B':S.col,t,S.pose.id,S.ok);else{const[g,w,h]=fit($('#fig'));g.clearRect(0,0,w,h)}$('#cd i').style.transform=`scaleX(${S.mode==='play'&&S.gap<=0?clamp(S.pt/POSE):0})`;const a=S.judge?'':advice();show($('#hint'),!!a);if(a)$('#hint').textContent=a}
  requestAnimationFrame(frame)}requestAnimationFrame(frame);
 
 // ---------- controls
 if(location.hash==='#in')document.querySelectorAll('.home').forEach(a=>a.onclick=e=>{e.preventDefault();v.srcObject?.getTracks().forEach(t=>t.stop());parent.postMessage('close-game','*')});
-$('#bgo').onclick=begin;$('#btest').onclick=test;$('#bback').onclick=$('#bagain').onclick=home;$('#over').onclick=e=>{if(e.target.closest('[data-go]'))space()};
+$('#bgo').onclick=begin;$('#btest').onclick=test;$('#bback').onclick=$('#bagain').onclick=home;$('#over').onclick=e=>{if(e.target.closest('[data-go]'))space();else if(e.target.id==='bph'){phToggle();e.target.blur()}};$('#blast').onclick=finish;$('#bphotos').onclick=()=>$('#photos').scrollIntoView({behavior:'smooth'});
+$('#bdel').onclick=()=>{S.players.forEach(p=>{p.shots=[];p.miss=null});album();scrollTo(0,0)};
 const full=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch?.(()=>{})};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const typing=e.target.tagName==='INPUT';if(typing){if(e.key==='Enter')begin();return}if(!$('#msg').hidden)return;const k=e.code;
- if(k==='KeyH'&&S.mode==='play')S.key=true;if(e.repeat)return;if(k==='Space'){e.preventDefault();if(!busy)space()}else if(k==='KeyR'){if(!busy)home()}else if(k==='KeyF')full();else if(k==='KeyS')skip()});
+ if(k==='KeyH'&&S.mode==='play')S.key=true;if(e.repeat)return;if(k==='Space'){e.preventDefault();if(!busy)space()}else if(k==='KeyR'){if(!busy)home()}else if(k==='KeyF')full();else if(k==='KeyS')skip();else if(k==='KeyP')phToggle()});
 addEventListener('keyup',e=>{if(e.code==='KeyH')S.key=false;if(e.code==='Space'&&e.target.tagName==='BUTTON'&&$('#msg').hidden)e.preventDefault()});
 window.tomorrowGame={S,detect,POSES,set L(x){L=x},get L(){return L},get base(){return base}};
 }
